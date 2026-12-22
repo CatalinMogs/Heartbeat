@@ -141,9 +141,23 @@
                     }
                 }
 
-                ctx.strokeStyle = "#FFFFFF";
+                const waveGradient = ctx.createLinearGradient(
+                    0, 0,
+                    canvas.width, 0
+                );
+
+                waveGradient.addColorStop(0, "#A855F7");
+                waveGradient.addColorStop(0.5, "#22D3EE");
+                waveGradient.addColorStop(1, "#A855F7");
+
+                ctx.strokeStyle = waveGradient;
+
                 ctx.lineWidth = 2;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = "#22D3EE";
                 ctx.stroke();
+
+                ctx.shadowBlur = 0;
 
                 animationId = requestAnimationFrame(draw);
             }
