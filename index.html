@@ -39,6 +39,7 @@
             let analyzer;
             let data;
             let animationId = null;
+            let waveform;
 
             file.onchange = () => {
                 if (!file.files.length) return;
@@ -61,6 +62,8 @@
                     analyzer.smoothingTimeConstant = 0.5;
 
                     data = new Uint8Array(analyzer.frequencyBinCount);
+
+                    waveform = new Uint8Array(analyzer.fftSize);
                 }
 
                 audioCtx.resume();
@@ -73,10 +76,16 @@
                     cancelAnimationFrame(animationId);
                     animationId = null;
                 };
+
+                audio.onended = () => {
+                    cancelAnimationFrame(animationId);
+                    animationId = null;
+                };
             };
 
             function draw() {
                 analyzer.getByteFrequencyData(data);
+                analyzer.getByteTimeDomainData(waveform);
 
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -117,6 +126,24 @@
                         height
                     );
                 }
+
+                ctx.beginPath();
+
+                for (let i = 0; i < waveform.length; i += 2) {
+                    const x = (i / (waveform.length - 1)) * canvas.width;
+
+                    const y = centerY + ((waveform[i] - 128) / 128) * 60;
+
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+
+                ctx.strokeStyle = "#FFFFFF";
+                ctx.lineWidth = 2;
+                ctx.stroke();
 
                 animationId = requestAnimationFrame(draw);
             }
