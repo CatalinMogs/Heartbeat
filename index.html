@@ -95,6 +95,24 @@
 
                 bass = bass / 10 / 255;
 
+                let mids = 0;
+
+                for (let i = 10; i < 80; i++) {
+                    mids += data[i];
+                }
+
+                mids = mids / 70 / 255;
+
+                let highs = 0;
+
+                for (let i = 80; i < 200; i++) {
+                    highs += data[i];
+                }
+
+                highs = highs / 120 / 255;
+
+                console.log({ bass, mids, highs });
+
                 smoothBass += (bass - smoothBass) * 0.12;
 
                 analyzer.getByteTimeDomainData(waveform);
@@ -118,8 +136,17 @@
                     const index = Math.floor(i * data.length / barCount);
                     const amplitude = data[index] / 255;
 
-                    const bassBoost = i < 20 ? bass * 0.5 : 0;
-                    const height = amplitude * maxHeight * (1 + bassBoost);
+                    let boost = 0;
+
+                    if (i < 20) {
+                        boost = bass * 0.5;
+                    } else if (i < 60) {
+                        boost = mids * 0.4;
+                    } else {
+                        boost = highs * 0.6;
+                    }
+
+                    const height = amplitude * maxHeight * (1 + boost);
 
                     const x = i * (canvas.width / barCount);
 
