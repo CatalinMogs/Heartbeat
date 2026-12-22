@@ -3,11 +3,31 @@
     <head>
         <meta charset="UTF-8">
         <title>Heartbeat</title>
+
+        <style>
+
+            body {
+                background: #08080D;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+                gap: 20px;
+            }
+
+            canvas {
+                width: min(900px, 95vw);
+                height: auto;
+            }
+
+        </style>
     </head>
     <body>
         <input type="file" id="file" accept="audio/*">
         <audio id="audio" controls></audio>
-        <canvas id="canvas" width="800" height="300"></canvas>
+        <canvas id="canvas" width="900" height="360"></canvas>
 
         <script>
             const file = document.getElementById("file");
@@ -18,6 +38,7 @@
             let audioCtx;
             let analyzer;
             let data;
+            let animationId = null;
 
             file.onchange = () => {
                 if (!file.files.length) return;
@@ -44,7 +65,14 @@
 
                 audioCtx.resume();
 
-                draw();
+                if (animationId === null) {
+                    draw();
+                }
+
+                audio.onpause = () => {
+                    cancelAnimationFrame(animationId);
+                    animationId = null;
+                };
             };
 
             function draw() {
@@ -52,22 +80,45 @@
 
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                const barWidth = canvas.width / data.length;
+                const centerY = canvas.height / 2;
+                const barCount = 100;
+                const barWidth = canvas.width / barCount - 2;
+                const maxHeight = 140;
 
-                for (let i = 0; i < data.length; i++) {
-                    const height = (data[i] / 255) * canvas.height;
+                const gradient = ctx.createLinearGradient(
+                    0, 0, canvas.width, 0
+                );
 
-                    ctx.fillStyle = `hsl(${i / data.length * 360 + 5}, 80%, 60%)`;
+                gradient.addColorStop(0, "#A855F7");
+                gradient.addColorStop(0.5, "#22D3EE");
+                gradient.addColorStop(1, "#A855F7");
+
+                for (let i = 0; i < barCount; i++) {
+                    const index = Math.floor(i * data.length / barCount);
+                    const amplitude = data[index] / 255;
+
+                    const height = amplitude * maxHeight;
+
+                    const x = i * (canvas.width / barCount);
+
+                    ctx.fillStyle = gradient;
 
                     ctx.fillRect(
-                        i * barWidth,
-                        canvas.height - height,
-                        barWidth - 1,
+                        x,
+                        centerY - height,
+                        barWidth,
+                        height
+                    );
+
+                    ctx.fillRect(
+                        x,
+                        centerY,
+                        barWidth,
                         height
                     );
                 }
 
-                requestAnimationFrame(draw);
+                animationId = requestAnimationFrame(draw);
             }
 
         </script>
