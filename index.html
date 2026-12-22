@@ -84,6 +84,41 @@
                 };
             };
 
+            const particles = [];
+
+            for (let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speed: Math.random() * 0.5 + 0.2,
+                    opacity: Math.random() * 0.5 + 0.2
+                });
+            }
+
+            function drawParticles() {
+                particles.forEach(particle => {
+                    particle.y -= particle.speed + smoothBass * 2;
+
+                    if (particle.y < 0) {
+                        particle.y = canvas.height;
+                        particle.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(
+                        particle.x,
+                        particle.y,
+                        particle.size,
+                        0,
+                        Math.PI * 2
+                    );
+
+                    ctx.fillStyle = `rgba(168, 85, 247, ${particle.opacity})`;
+                    ctx.fill();
+                });
+            }
+
             function draw() {
                 analyzer.getByteFrequencyData(data);
 
@@ -118,6 +153,23 @@
                 analyzer.getByteTimeDomainData(waveform);
 
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const pulseRadius = 100 + smoothBass * 150;
+
+                const glow = ctx.createRadialGradient(
+                    canvas.width / 2,
+                    canvas.height / 2,
+                    0,
+                    canvas.width / 2,
+                    canvas.height / 2,
+                    pulseRadius
+                );
+
+                glow.addColorStop(0, `rgba(168, 85, 247, ${smoothBass * 0.25})`);
+                glow.addColorStop(1, "rgba(168, 85, 247, 0)");
+
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
                 const centerY = canvas.height / 2;
                 const barCount = 100;
@@ -200,6 +252,8 @@
                 ctx.stroke();
 
                 ctx.shadowBlur = 0;
+
+                drawParticles();
 
                 animationId = requestAnimationFrame(draw);
             }
